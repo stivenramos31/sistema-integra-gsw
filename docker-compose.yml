@@ -13,6 +13,8 @@ services:
     ports:
       - "8080:80"
       - "8443:443"
+    volumes:
+      - ./apache/certs:/usr/local/apache2/conf/certs:ro
     depends_on:
       - sistema-integra
     restart: unless-stopped
