@@ -1,0 +1,31 @@
+{
+  "citas": [
+    {
+      "id": 1,
+      "cliente": "Constructora Horizonte",
+      "direccion": "Col. Escalón, San Salvador",
+      "fecha": "2026-12-03 09:00",
+      "estado": "Agendada"
+    }
+  ],
+  "pedidos": [
+    {
+      "id": 101,
+      "cliente": "Residencial Las Palmas",
+      "descripcion": "4 ventanas corredizas aluminio blanco",
+      "estado": "En corte"
+    },
+    {
+      "id": 102,
+      "cliente": "Clínica San Miguel",
+      "descripcion": "2 ventanales fijos vidrio templado",
+      "estado": "Ensamblaje"
+    },
+    {
+      "id": 103,
+      "cliente": "Carlos Méndez",
+      "descripcion": "1 puerta balcón PVC",
+      "estado": "Listo para entrega"
+    }
+  ]
+}

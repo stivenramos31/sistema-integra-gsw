@@ -1,0 +1,18 @@
+services:
+  sistema-integra:
+    build: .
+    container_name: sistema-integra
+    hostname: integra-nodo1
+    ports:
+      - "9000:9000"
+    restart: unless-stopped
+
+  apache:
+    build: ./apache
+    container_name: sistema-integra-apache
+    ports:
+      - "8080:80"
+      - "8443:443"
+    depends_on:
+      - sistema-integra
+    restart: unless-stopped
