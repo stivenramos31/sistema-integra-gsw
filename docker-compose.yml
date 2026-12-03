@@ -14,7 +14,7 @@ services:
       interval: 5s
       retries: 2
     volumes:
-      - ./data:/app/data
+      - datos_integra:/app/data
     restart: unless-stopped
 
   nodo2:
@@ -32,7 +32,7 @@ services:
       interval: 5s
       retries: 2
     volumes:
-      - ./data:/app/data
+      - datos_integra:/app/data
     restart: unless-stopped
 
   nodo3:
@@ -50,7 +50,7 @@ services:
       interval: 5s
       retries: 2
     volumes:
-      - ./data:/app/data
+      - datos_integra:/app/data
     restart: unless-stopped
 
   lb:
@@ -75,3 +75,6 @@ networks:
     ipam:
       config:
         - subnet: 172.20.0.0/24
+
+volumes:
+  datos_integra:
