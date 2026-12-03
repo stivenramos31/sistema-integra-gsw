@@ -13,6 +13,8 @@ services:
       test: ["CMD", "wget", "-qO-", "http://localhost:9000/health"]
       interval: 5s
       retries: 2
+    volumes:
+      - ./data:/app/data
     restart: unless-stopped
 
   nodo2:
@@ -29,6 +31,8 @@ services:
       test: ["CMD", "wget", "-qO-", "http://localhost:9000/health"]
       interval: 5s
       retries: 2
+    volumes:
+      - ./data:/app/data
     restart: unless-stopped
 
   nodo3:
@@ -45,6 +49,8 @@ services:
       test: ["CMD", "wget", "-qO-", "http://localhost:9000/health"]
       interval: 5s
       retries: 2
+    volumes:
+      - ./data:/app/data
     restart: unless-stopped
 
   lb:

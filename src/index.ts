@@ -4,45 +4,62 @@ import * as path from "path";
 import * as os from "os";
 
 const app = express();
-const PORT = process.env.PORT || 9000;
-const DATA_FILE = path.join(__dirname, "..", "data", "datos.json");
+const PORT = Number(process.env.PORT) || 9000;
+const DATA_PATH = path.join(__dirname, "..", "data", "datos.json");
 
 app.use(express.json());
 
-function leerDatos() {
-  const contenido = fs.readFileSync(DATA_FILE, "utf-8");
-  return JSON.parse(contenido);
+interface Pedido {
+  id: number;
+  cliente: string;
+  descripcion: string;
+  estado: string;
 }
 
-function guardarDatos(datos: any) {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(datos, null, 2), "utf-8");
+interface Cita {
+  id: number;
+  cliente: string;
+  direccion: string;
+  fecha: string;
+  estado?: string;
 }
 
-// Ruta principal informativa
+interface Datos {
+  pedidos: Pedido[];
+  citas: Cita[];
+}
+
+const USUARIOS = [
+  { usuario: "marlon", clave: "123", nombre: "Marlon Ramos", rol: "Administrador" },
+  { usuario: "ventas", clave: "123", nombre: "Sofía Mendoza", rol: "Ejecutiva de Ventas" },
+  { usuario: "planta", clave: "123", nombre: "Carlos Rivera", rol: "Jefe de Planta" },
+  { usuario: "tecnico", clave: "123", nombre: "Diego Morales", rol: "Técnico de Medición" }
+];
+
+function leerDatos(): Datos {
+  const raw = fs.readFileSync(DATA_PATH, "utf-8");
+  return JSON.parse(raw);
+}
+
+function guardarDatos(datos: Datos): void {
+  fs.writeFileSync(DATA_PATH, JSON.stringify(datos, null, 2), "utf-8");
+}
+
 app.get("/", (_req: Request, res: Response) => {
   res.json({
-    sistema: "Sistema Integra - Industrias Futura",
+    servicio: "Sistema Integra — Industrias Futura",
     nodo: os.hostname(),
-    rutas: [
-      "GET /health",
-      "GET /api/citas",
-      "POST /api/citas",
-      "GET /api/pedidos",
-      "PATCH /api/pedidos/:id"
-    ]
+    rutas: ["/health", "/api/login", "/api/pedidos", "/api/citas"]
   });
 });
 
-// Ruta obligatoria de salud (Clase 28)
 app.get("/health", (req: Request, res: Response) => {
   if (req.query.simular === "falla") {
-    res.status(503).json({
-      estado: "no saludable",
+    return res.status(503).json({
+      estado: "falla_simulada",
       nodo: os.hostname(),
-      timestamp: new Date().toISOString(),
-      mensaje: "Falla simulada"
+      timestamp: new Date().toISOString()
     });
-    return;
   }
   res.status(200).json({
     estado: "saludable",
@@ -51,57 +68,147 @@ app.get("/health", (req: Request, res: Response) => {
   });
 });
 
-// Módulo 1: Agendamiento de medidas
-app.get("/api/citas", (_req: Request, res: Response) => {
-  const datos = leerDatos();
-  res.json(datos.citas);
+// --- LOGIN OPERATIVO ---
+app.post("/api/login", (req: Request, res: Response) => {
+  const { usuario, clave } = req.body;
+  const encontrado = USUARIOS.find(
+    (u) => u.usuario === String(usuario || "").trim().toLowerCase() && u.clave === String(clave || "")
+  );
+  if (!encontrado) {
+    return res.status(401).json({ error: "Usuario o contraseña incorrectos." });
+  }
+  res.json({
+    usuario: encontrado.usuario,
+    nombre: encontrado.nombre,
+    rol: encontrado.rol,
+    nodo: os.hostname()
+  });
 });
 
-app.post("/api/citas", (req: Request, res: Response) => {
-  const { cliente, direccion, fecha } = req.body;
-  if (!cliente || !direccion || !fecha) {
-    res.status(400).json({ error: "Faltan datos: cliente, direccion y fecha son obligatorios" });
-    return;
+// --- CRUD PEDIDOS ---
+app.get("/api/pedidos", (_req: Request, res: Response) => {
+  res.json(leerDatos().pedidos);
+});
+
+app.post("/api/pedidos", (req: Request, res: Response) => {
+  const { cliente, descripcion, estado } = req.body;
+  if (!cliente || !descripcion) {
+    return res.status(400).json({ error: "Cliente y descripción son obligatorios." });
   }
   const datos = leerDatos();
-  const nuevaCita = {
-    id: datos.citas.length + 1,
-    cliente,
-    direccion,
-    fecha,
-    estado: "Agendada"
+  const nuevoId = datos.pedidos.length > 0 ? Math.max(...datos.pedidos.map((p) => p.id)) + 1 : 101;
+  const nuevo: Pedido = {
+    id: nuevoId,
+    cliente: String(cliente).trim(),
+    descripcion: String(descripcion).trim(),
+    estado: estado ? String(estado).trim() : "En corte"
   };
-  datos.citas.push(nuevaCita);
+  datos.pedidos.push(nuevo);
   guardarDatos(datos);
-  res.status(201).json(nuevaCita);
+  res.status(201).json(nuevo);
 });
 
-// Módulo 2: Tablero de tracking de producción
-app.get("/api/pedidos", (_req: Request, res: Response) => {
+app.put("/api/pedidos/:id", (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  const { cliente, descripcion, estado } = req.body;
   const datos = leerDatos();
-  res.json(datos.pedidos);
+  const pedido = datos.pedidos.find((p) => p.id === id);
+  if (!pedido) return res.status(404).json({ error: "Pedido no encontrado." });
+
+  if (cliente) pedido.cliente = String(cliente).trim();
+  if (descripcion) pedido.descripcion = String(descripcion).trim();
+  if (estado) pedido.estado = String(estado).trim();
+  guardarDatos(datos);
+  res.json(pedido);
 });
 
 app.patch("/api/pedidos/:id", (req: Request, res: Response) => {
   const id = Number(req.params.id);
   const { estado } = req.body;
+  if (!estado) return res.status(400).json({ error: "El campo estado es obligatorio." });
   const datos = leerDatos();
-  const pedido = datos.pedidos.find((p: any) => p.id === id);
+  const pedido = datos.pedidos.find((p) => p.id === id);
+  if (!pedido) return res.status(404).json({ error: "Pedido no encontrado." });
 
-  if (!pedido) {
-    res.status(404).json({ error: "Pedido no encontrado" });
-    return;
-  }
-  if (!estado) {
-    res.status(400).json({ error: "Debes enviar el nuevo estado" });
-    return;
-  }
-
-  pedido.estado = estado;
+  pedido.estado = String(estado).trim();
   guardarDatos(datos);
   res.json(pedido);
 });
 
+app.delete("/api/pedidos/:id", (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  const datos = leerDatos();
+  const idx = datos.pedidos.findIndex((p) => p.id === id);
+  if (idx === -1) return res.status(404).json({ error: "Pedido no encontrado." });
+
+  datos.pedidos.splice(idx, 1);
+  guardarDatos(datos);
+  res.json({ eliminado: id });
+});
+
+// --- CRUD CITAS ---
+app.get("/api/citas", (_req: Request, res: Response) => {
+  const citas = leerDatos().citas.map((c) => ({ ...c, estado: c.estado || "Programada" }));
+  res.json(citas);
+});
+
+app.post("/api/citas", (req: Request, res: Response) => {
+  const { cliente, direccion, fecha, estado } = req.body;
+  if (!cliente || !direccion || !fecha) {
+    return res.status(400).json({ error: "Cliente, dirección y fecha son obligatorios." });
+  }
+  const datos = leerDatos();
+  const nuevoId = datos.citas.length > 0 ? Math.max(...datos.citas.map((c) => c.id)) + 1 : 1;
+  const nueva: Cita = {
+    id: nuevoId,
+    cliente: String(cliente).trim(),
+    direccion: String(direccion).trim(),
+    fecha: String(fecha).trim(),
+    estado: estado ? String(estado).trim() : "Programada"
+  };
+  datos.citas.push(nueva);
+  guardarDatos(datos);
+  res.status(201).json(nueva);
+});
+
+app.put("/api/citas/:id", (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  const { cliente, direccion, fecha, estado } = req.body;
+  const datos = leerDatos();
+  const cita = datos.citas.find((c) => c.id === id);
+  if (!cita) return res.status(404).json({ error: "Cita no encontrada." });
+
+  if (cliente) cita.cliente = String(cliente).trim();
+  if (direccion) cita.direccion = String(direccion).trim();
+  if (fecha) cita.fecha = String(fecha).trim();
+  if (estado) cita.estado = String(estado).trim();
+  guardarDatos(datos);
+  res.json(cita);
+});
+
+app.patch("/api/citas/:id", (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  const { estado } = req.body;
+  const datos = leerDatos();
+  const cita = datos.citas.find((c) => c.id === id);
+  if (!cita) return res.status(404).json({ error: "Cita no encontrada." });
+
+  if (estado) cita.estado = String(estado).trim();
+  guardarDatos(datos);
+  res.json(cita);
+});
+
+app.delete("/api/citas/:id", (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  const datos = leerDatos();
+  const idx = datos.citas.findIndex((c) => c.id === id);
+  if (idx === -1) return res.status(404).json({ error: "Cita no encontrada." });
+
+  datos.citas.splice(idx, 1);
+  guardarDatos(datos);
+  res.json({ eliminado: id });
+});
+
 app.listen(PORT, () => {
-  console.log(`Sistema Integra corriendo en http://localhost:${PORT} (nodo: ${os.hostname()})`);
+  console.log(`Sistema Integra activo en puerto ${PORT} (nodo: ${os.hostname()})`);
 });

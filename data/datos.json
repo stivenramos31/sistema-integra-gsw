@@ -1,13 +1,5 @@
 {
-  "citas": [
-    {
-      "id": 1,
-      "cliente": "Constructora Horizonte",
-      "direccion": "Col. Escalón, San Salvador",
-      "fecha": "2026-12-03 09:00",
-      "estado": "Agendada"
-    }
-  ],
+  "citas": [],
   "pedidos": [
     {
       "id": 101,

@@ -4,58 +4,857 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistema Integra — Industrias Futura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: Segoe UI, sans-serif; margin: 2rem; background: #f4f6f9; color: #1f2937; }
-    header { background: #0f3d6e; color: white; padding: 1.2rem 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; }
-    .badge { display: inline-block; background: #16a34a; color: white; padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.85rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; }
-    .card { background: white; padding: 1.2rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    h2 { margin-top: 0; color: #0f3d6e; font-size: 1.15rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #e5e7eb; }
+    :root {
+      --bg: #f4f7fc;
+      --surface: #ffffff;
+      --text: #1e2433;
+      --muted: #8490a7;
+      --line: #eef1f7;
+      --accent: #6c5ce7;
+      --accent-soft: #f0eeff;
+      --cyan: #00b8e6;
+      --cyan-soft: #e6f9fe;
+      --coral: #ff5e7e;
+      --coral-soft: #ffeff3;
+      --amber: #f59e0b;
+      --amber-soft: #fef7e6;
+      --green: #10b981;
+      --green-soft: #e7faf3;
+      --radius: 18px;
+      --shadow: 0 12px 32px -12px rgba(28, 39, 76, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* --- LOGIN --- */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 2.2rem;
+      box-shadow: 0 24px 48px -20px rgba(28, 39, 76, 0.14);
+    }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 1.1rem;
+    }
+    .login-card h1 { margin: 0 0 0.3rem; font-size: 1.35rem; font-weight: 700; }
+    .login-card p { margin: 0 0 1.5rem; color: var(--muted); font-size: 0.88rem; }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 0.4rem; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 0.72rem 0.9rem;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fafbfd;
+      outline: none;
+      transition: border-color .15s, background .15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 0.72rem 1.15rem;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: transform .1s, opacity .15s, background .15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-cyan { background: var(--cyan); color: #fff; }
+    .btn-cyan:hover { opacity: 0.92; }
+    .btn-ghost { background: #f2f4fa; color: var(--text); }
+    .btn-ghost:hover { background: #e8ecf5; }
+    .btn-full { width: 100%; }
+    .login-hint {
+      margin-top: 1.25rem;
+      padding: 0.85rem;
+      border-radius: 12px;
+      background: #f8faff;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .login-error { color: var(--coral); font-size: 0.82rem; font-weight: 600; margin-bottom: 0.8rem; min-height: 1.1rem; }
+
+    /* --- APP LAYOUT --- */
+    .app { display: none; min-height: 100vh; padding: 1.25rem; gap: 1.25rem; max-width: 1440px; margin: 0 auto; }
+    .app.visible { display: flex; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 78px;
+      background: var(--surface);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 1.25rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .side-top { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; width: 100%; }
+    .side-logo {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--cyan), var(--accent));
+      color: #fff; font-weight: 700; display: grid; place-items: center;
+      margin-bottom: 1.2rem; font-size: 0.95rem;
+    }
+    .nav-btn {
+      width: 46px; height: 46px; border: none; border-radius: 14px;
+      background: transparent; color: var(--muted); cursor: pointer;
+      display: grid; place-items: center; transition: all .15s;
+    }
+    .nav-btn:hover { background: var(--bg); color: var(--text); }
+    .nav-btn.active { background: var(--cyan-soft); color: var(--cyan); }
+    .avatar-dot {
+      width: 40px; height: 40px; border-radius: 14px;
+      background: var(--accent-soft); color: var(--accent);
+      font-weight: 700; font-size: 0.85rem; display: grid; place-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Main */
+    .main { flex: 1; display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+
+    /* Topbar */
+    .topbar {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1rem 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .greeting h2 { margin: 0; font-size: 1.22rem; font-weight: 700; letter-spacing: -0.02em; }
+    .greeting span { font-size: 0.82rem; color: var(--muted); }
+    .top-right { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .node-pill {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: var(--bg); padding: 0.48rem 0.85rem; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 600; color: var(--text);
+    }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .user-chip {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: var(--bg); padding: 0.35rem 0.8rem 0.35rem 0.45rem; border-radius: 999px;
+    }
+    .user-chip .mini-av {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--accent); color: #fff; font-size: 0.72rem; font-weight: 700;
+      display: grid; place-items: center;
+    }
+    .user-chip strong { font-size: 0.82rem; display: block; line-height: 1.1; }
+    .user-chip small { font-size: 0.7rem; color: var(--muted); display: block; }
+
+    /* KPI Row */
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; }
+    .kpi {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.15rem 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+    }
+    .kpi-ico {
+      width: 44px; height: 44px; border-radius: 14px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .kpi-ico.purple { background: var(--accent-soft); color: var(--accent); }
+    .kpi-ico.cyan { background: var(--cyan-soft); color: var(--cyan); }
+    .kpi-ico.green { background: var(--green-soft); color: var(--green); }
+    .kpi-ico.amber { background: var(--amber-soft); color: var(--amber); }
+    .kpi .num { font-size: 1.35rem; font-weight: 700; line-height: 1.15; }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 0.8rem;
+    }
+    .search-box {
+      position: relative; flex: 1; min-width: 220px; max-width: 360px;
+    }
+    .search-box input {
+      width: 100%; padding: 0.68rem 1rem 0.68rem 2.4rem;
+      border: none; border-radius: 14px; background: var(--surface);
+      box-shadow: var(--shadow); font-family: inherit; font-size: 0.86rem; color: var(--text); outline: none;
+    }
+    .search-box svg { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .tabs { display: flex; gap: 0.45rem; background: var(--surface); padding: 0.32rem; border-radius: 14px; box-shadow: var(--shadow); }
+    .tab {
+      border: none; background: transparent; padding: 0.48rem 0.9rem; border-radius: 10px;
+      font-family: inherit; font-size: 0.82rem; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .tab.active { background: var(--accent-soft); color: var(--accent); }
+
+    /* Content Cards */
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.25rem; align-items: start; }
+    .grid-1 { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.35rem 1.45rem;
+      overflow-x: auto;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap;
+    }
+    .card-head h3 { margin: 0; font-size: 1.02rem; font-weight: 700; }
+    .card-head small { color: var(--muted); font-size: 0.78rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th {
+      text-align: left; font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--muted); padding: 0.6rem 0.65rem; border-bottom: 1.5px solid var(--line);
+    }
+    td { padding: 0.78rem 0.65rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .client-name { font-weight: 600; color: var(--text); }
+    .sub-text { font-size: 0.78rem; color: var(--muted); }
+
+    /* Badges */
+    .pill {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.28rem 0.68rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill.corte { background: var(--amber-soft); color: #b45309; }
+    .pill.ensamblaje { background: var(--cyan-soft); color: #0284c7; }
+    .pill.listo, .pill.completada { background: var(--green-soft); color: #047857; }
+    .pill.programada { background: var(--accent-soft); color: var(--accent); }
+    .pill.cancelado { background: var(--coral-soft); color: #d63056; }
+
+    /* Row Icon Actions */
+    .actions { display: inline-flex; gap: 0.32rem; }
+    .ico-btn {
+      width: 31px; height: 31px; border: none; border-radius: 9px;
+      background: #f5f7fc; color: var(--muted); cursor: pointer;
+      display: grid; place-items: center; transition: all .15s;
+    }
+    .ico-btn:hover { background: var(--accent-soft); color: var(--accent); }
+    .ico-btn.next:hover { background: var(--cyan-soft); color: var(--cyan); }
+    .ico-btn.warn:hover { background: var(--amber-soft); color: #b45309; }
+    .ico-btn.del:hover { background: var(--coral-soft); color: var(--coral); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(20, 27, 45, 0.35);
+      backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 440px; background: var(--surface);
+      border-radius: 20px; padding: 1.6rem; box-shadow: 0 24px 50px -15px rgba(20, 27, 45, 0.22);
+    }
+    .modal h3 { margin: 0 0 1.1rem; font-size: 1.08rem; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.2rem; }
+
+    /* Toast */
+    .toast {
+      position: fixed; right: 1.4rem; bottom: 1.4rem;
+      background: var(--text); color: #fff; padding: 0.72rem 1.1rem;
+      border-radius: 12px; font-size: 0.84rem; font-weight: 500;
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: all .2s; z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1024px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .app.visible { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; padding: 0.65rem 1rem; }
+      .side-top { flex-direction: row; width: auto; }
+      .side-logo { margin-bottom: 0; margin-right: 0.5rem; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Sistema Integra — Industrias Futura</h1>
-    <p>Portal de Agendamiento de Medidas y Tracking de Producción</p>
-    <span id="estado" class="badge">Verificando servidor...</span>
-  </header>
 
-  <div class="grid">
-    <div class="card">
-      <h2>Tablero de Producción (/api/pedidos)</h2>
-      <table>
-        <thead><tr><th>ID</th><th>Cliente</th><th>Descripción</th><th>Estado</th></tr></thead>
-        <tbody id="pedidos"></tbody>
-      </table>
+  <!-- PANTALLA DE LOGIN -->
+  <section id="vista-login" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark">IF</div>
+      <h1>Sistema Integra</h1>
+      <p>Portal operativo de Industrias Futura</p>
+      <div id="login-error" class="login-error"></div>
+      <form id="form-login">
+        <div class="field">
+          <label for="u-user">Usuario</label>
+          <input id="u-user" type="text" placeholder="ej. marlon" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="u-pass">Contraseña</label>
+          <input id="u-pass" type="password" placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Iniciar sesión</button>
+      </form>
+      <div class="login-hint">
+        <strong>Accesos de prueba (clave: 123):</strong><br />
+        <code>marlon</code> (Admin) · <code>ventas</code> (Ventas) · <code>planta</code> (Planta) · <code>tecnico</code> (Campo)
+      </div>
     </div>
+  </section>
 
-    <div class="card">
-      <h2>Citas de Medición (/api/citas)</h2>
-      <table>
-        <thead><tr><th>ID</th><th>Cliente</th><th>Dirección</th><th>Fecha</th></tr></thead>
-        <tbody id="citas"></tbody>
-      </table>
+  <!-- PANEL OPERATIVO -->
+  <div id="vista-app" class="app">
+    <aside class="sidebar">
+      <div class="side-top">
+        <div class="side-logo" title="Industrias Futura">IF</div>
+        <button class="nav-btn active" data-view="resumen" title="Resumen general">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </button>
+        <button class="nav-btn" data-view="pedidos" title="Órdenes de producción">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </button>
+        <button class="nav-btn" data-view="citas" title="Citas de medición">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </button>
+      </div>
+      <div>
+        <button id="btn-logout" class="nav-btn" title="Cerrar sesión">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="greeting">
+          <h2 id="saludo-usuario">Bienvenido</h2>
+          <span>Industrias Futura · Control de producción y mediciones</span>
+        </div>
+        <div class="top-right">
+          <div class="node-pill" title="Nodo respondiendo en este instante">
+            <span class="dot-live"></span>
+            <span id="nodo-activo">Verificando nodo...</span>
+          </div>
+          <div class="user-chip">
+            <div id="user-iniciales" class="mini-av">MR</div>
+            <div>
+              <strong id="user-nombre">—</strong>
+              <small id="user-rol">—</small>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- KPIs -->
+      <section class="kpis">
+        <div class="kpi">
+          <div class="kpi-ico purple">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+          </div>
+          <div><div id="kpi-total" class="num">0</div><div class="lbl">Órdenes totales</div></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-ico amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div><div id="kpi-proceso" class="num">0</div><div class="lbl">En taller</div></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-ico green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div><div id="kpi-listos" class="num">0</div><div class="lbl">Listas para entrega</div></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-ico cyan">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <div><div id="kpi-citas" class="num">0</div><div class="lbl">Citas activas</div></div>
+        </div>
+      </section>
+
+      <!-- Buscador y filtros -->
+      <div class="toolbar">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="buscador" type="text" placeholder="Buscar por cliente, descripción o dirección..." />
+        </div>
+        <div class="tabs" id="filtro-tabs">
+          <button class="tab active" data-filter="todos">Todos</button>
+          <button class="tab" data-filter="activos">Activos</button>
+          <button class="tab" data-filter="cancelado">Cancelados</button>
+        </div>
+      </div>
+
+      <!-- Contenido principal -->
+      <section id="contenedor-modulos" class="grid-2">
+        <!-- Pedidos -->
+        <div id="card-pedidos" class="card">
+          <div class="card-head">
+            <div>
+              <h3>Órdenes de Producción</h3>
+              <small>Seguimiento de fabricación en planta</small>
+            </div>
+            <button class="btn btn-primary" onclick="abrirModalPedido()">+ Nueva orden</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Cliente y detalle</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="tabla-pedidos"></tbody>
+          </table>
+        </div>
+
+        <!-- Citas -->
+        <div id="card-citas" class="card">
+          <div class="card-head">
+            <div>
+              <h3>Citas de Medición</h3>
+              <small>Visitas técnicas programadas</small>
+            </div>
+            <button class="btn btn-cyan" onclick="abrirModalCita()">+ Agendar cita</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Cliente y dirección</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="tabla-citas"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL PEDIDO -->
+  <div id="modal-pedido" class="modal-bg">
+    <div class="modal">
+      <h3 id="titulo-modal-pedido">Nueva orden de producción</h3>
+      <form id="form-pedido">
+        <input type="hidden" id="p-id" />
+        <div class="field">
+          <label>Cliente</label>
+          <input id="p-cliente" type="text" placeholder="Nombre del cliente o proyecto" required />
+        </div>
+        <div class="field">
+          <label>Descripción del trabajo</label>
+          <textarea id="p-desc" rows="2" placeholder="Ej. 3 ventanas corredizas aluminio negro" required></textarea>
+        </div>
+        <div class="field">
+          <label>Estado actual</label>
+          <select id="p-estado">
+            <option value="En corte">En corte</option>
+            <option value="Ensamblaje">Ensamblaje</option>
+            <option value="Listo para entrega">Listo para entrega</option>
+            <option value="Cancelado">Cancelado</option>
+          </select>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" onclick="cerrarModales()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar orden</button>
+        </div>
+      </form>
     </div>
   </div>
 
+  <!-- MODAL CITA -->
+  <div id="modal-cita" class="modal-bg">
+    <div class="modal">
+      <h3 id="titulo-modal-cita">Agendar visita técnica</h3>
+      <form id="form-cita">
+        <input type="hidden" id="c-id" />
+        <div class="field">
+          <label>Cliente</label>
+          <input id="c-cliente" type="text" placeholder="Nombre del cliente" required />
+        </div>
+        <div class="field">
+          <label>Dirección</label>
+          <input id="c-dir" type="text" placeholder="Colonia, calle y referencia" required />
+        </div>
+        <div class="field">
+          <label>Fecha y hora</label>
+          <input id="c-fecha" type="text" placeholder="2026-12-04 10:00" required />
+        </div>
+        <div class="field">
+          <label>Estado</label>
+          <select id="c-estado">
+            <option value="Programada">Programada</option>
+            <option value="Completada">Completada</option>
+            <option value="Cancelada">Cancelada</option>
+          </select>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" onclick="cerrarModales()">Cancelar</button>
+          <button type="submit" class="btn btn-cyan">Guardar cita</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
   <script>
-    fetch("/health").then(r => r.json()).then(d => {
-      document.getElementById("estado").textContent = `Estado: ${d.estado} | Nodo: ${d.nodo}`;
+    const ESTADOS_PEDIDO = ["En corte", "Ensamblaje", "Listo para entrega"];
+    let pedidosCache = [];
+    let citasCache = [];
+    let filtroActual = "todos";
+    let vistaActual = "resumen";
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function clasePill(estado) {
+      const e = (estado || "").toLowerCase();
+      if (e.includes("corte")) return "corte";
+      if (e.includes("ensamblaje")) return "ensamblaje";
+      if (e.includes("listo") || e.includes("completada")) return "listo";
+      if (e.includes("cancel")) return "cancelado";
+      return "programada";
+    }
+
+    function iniciales(nombre) {
+      return nombre.split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase();
+    }
+
+    // --- SESIÓN ---
+    function mostrarApp(user) {
+      document.getElementById("vista-login").style.display = "none";
+      document.getElementById("vista-app").classList.add("visible");
+      document.getElementById("saludo-usuario").textContent = `Bienvenido, ${user.nombre}`;
+      document.getElementById("user-nombre").textContent = user.nombre;
+      document.getElementById("user-rol").textContent = user.rol;
+      document.getElementById("user-iniciales").textContent = iniciales(user.nombre);
+      refrescarTodo();
+    }
+
+    document.getElementById("form-login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = document.getElementById("login-error");
+      err.textContent = "";
+      const usuario = document.getElementById("u-user").value;
+      const clave = document.getElementById("u-pass").value;
+
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usuario, clave })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        err.textContent = data.error || "No se pudo iniciar sesión.";
+        return;
+      }
+      sessionStorage.setItem("integra_user", JSON.stringify(data));
+      mostrarApp(data);
     });
 
-    fetch("/api/pedidos").then(r => r.json()).then(lista => {
-      document.getElementById("pedidos").innerHTML = lista.map(p =>
-        `<tr><td>${p.id}</td><td>${p.cliente}</td><td>${p.descripcion}</td><td><strong>${p.estado}</strong></td></tr>`
-      ).join("");
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      sessionStorage.removeItem("integra_user");
+      document.getElementById("vista-app").classList.remove("visible");
+      document.getElementById("vista-login").style.display = "flex";
+      document.getElementById("form-login").reset();
     });
 
-    fetch("/api/citas").then(r => r.json()).then(lista => {
-      document.getElementById("citas").innerHTML = lista.map(c =>
-        `<tr><td>${c.id}</td><td>${c.cliente}</td><td>${c.direccion}</td><td>${c.fecha}</td></tr>`
-      ).join("");
+    // --- NAVEGACIÓN Y FILTROS ---
+    document.querySelectorAll(".nav-btn[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn[data-view]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        vistaActual = btn.dataset.view;
+        const cont = document.getElementById("contenedor-modulos");
+        const cp = document.getElementById("card-pedidos");
+        const cc = document.getElementById("card-citas");
+        if (vistaActual === "resumen") {
+          cont.className = "grid-2"; cp.style.display = ""; cc.style.display = "";
+        } else if (vistaActual === "pedidos") {
+          cont.className = "grid-1"; cp.style.display = ""; cc.style.display = "none";
+        } else {
+          cont.className = "grid-1"; cp.style.display = "none"; cc.style.display = "";
+        }
+      });
     });
+
+    document.querySelectorAll("#filtro-tabs .tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll("#filtro-tabs .tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        filtroActual = tab.dataset.filter;
+        renderTablas();
+      });
+    });
+
+    document.getElementById("buscador").addEventListener("input", renderTablas);
+
+    // --- CARGA DE DATOS ---
+    async function cargarSalud() {
+      const res = await fetch("/health");
+      const d = await res.json();
+      document.getElementById("nodo-activo").textContent = `${d.nodo} · ${d.estado}`;
+    }
+
+    async function refrescarTodo() {
+      const [rp, rc] = await Promise.all([fetch("/api/pedidos"), fetch("/api/citas")]);
+      pedidosCache = await rp.json();
+      citasCache = await rc.json();
+      actualizarKPIs();
+      renderTablas();
+      cargarSalud();
+    }
+
+    function actualizarKPIs() {
+      document.getElementById("kpi-total").textContent = pedidosCache.length;
+      document.getElementById("kpi-proceso").textContent = pedidosCache.filter(p =>
+        ["en corte", "ensamblaje"].includes(p.estado.toLowerCase())
+      ).length;
+      document.getElementById("kpi-listos").textContent = pedidosCache.filter(p =>
+        p.estado.toLowerCase().includes("listo")
+      ).length;
+      document.getElementById("kpi-citas").textContent = citasCache.filter(c =>
+        !(c.estado || "").toLowerCase().includes("cancel")
+      ).length;
+    }
+
+    function pasaFiltro(texto, estado) {
+      const q = document.getElementById("buscador").value.trim().toLowerCase();
+      if (q && !texto.toLowerCase().includes(q)) return false;
+      const esCancelado = (estado || "").toLowerCase().includes("cancel");
+      if (filtroActual === "activos" && esCancelado) return false;
+      if (filtroActual === "cancelado" && !esCancelado) return false;
+      return true;
+    }
+
+    function renderTablas() {
+      const tp = document.getElementById("tabla-pedidos");
+      const filtradosP = pedidosCache.filter(p => pasaFiltro(`${p.id} ${p.cliente} ${p.descripcion} ${p.estado}`, p.estado));
+      tp.innerHTML = filtradosP.length ? filtradosP.map(p => `
+        <tr>
+          <td><strong>#${p.id}</strong></td>
+          <td>
+            <div class="client-name">${p.cliente}</div>
+            <div class="sub-text">${p.descripcion}</div>
+          </td>
+          <td><span class="pill ${clasePill(p.estado)}">${p.estado}</span></td>
+          <td>
+            <div class="actions">
+              <button class="ico-btn next" title="Avanzar etapa" onclick="avanzarPedido(${p.id}, '${p.estado}')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+              <button class="ico-btn" title="Editar orden" onclick="abrirModalPedido(${p.id})">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button class="ico-btn warn" title="Cancelar orden" onclick="cancelarPedido(${p.id})">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              </button>
+              <button class="ico-btn del" title="Eliminar orden" onclick="eliminarPedido(${p.id})">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join("") : `<tr><td colspan="4" class="sub-text">Sin órdenes que coincidan.</td></tr>`;
+
+      const tc = document.getElementById("tabla-citas");
+      const filtradosC = citasCache.filter(c => pasaFiltro(`${c.cliente} ${c.direccion} ${c.fecha} ${c.estado}`, c.estado));
+      tc.innerHTML = filtradosC.length ? filtradosC.map(c => `
+        <tr>
+          <td>
+            <div class="client-name">${c.cliente}</div>
+            <div class="sub-text">${c.direccion}</div>
+          </td>
+          <td class="sub-text">${c.fecha}</td>
+          <td><span class="pill ${clasePill(c.estado)}">${c.estado || "Programada"}</span></td>
+          <td>
+            <div class="actions">
+              <button class="ico-btn" title="Editar cita" onclick="abrirModalCita(${c.id})">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button class="ico-btn warn" title="Cancelar cita" onclick="cancelarCita(${c.id})">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              </button>
+              <button class="ico-btn del" title="Eliminar cita" onclick="eliminarCita(${c.id})">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join("") : `<tr><td colspan="4" class="sub-text">Sin citas que coincidan.</td></tr>`;
+    }
+
+    // --- ACCIONES PEDIDOS ---
+    function cerrarModales() {
+      document.getElementById("modal-pedido").classList.remove("open");
+      document.getElementById("modal-cita").classList.remove("open");
+    }
+
+    function abrirModalPedido(id) {
+      const form = document.getElementById("form-pedido");
+      form.reset();
+      if (id) {
+        const p = pedidosCache.find(x => x.id === id);
+        document.getElementById("titulo-modal-pedido").textContent = `Editar orden #${id}`;
+        document.getElementById("p-id").value = id;
+        document.getElementById("p-cliente").value = p.cliente;
+        document.getElementById("p-desc").value = p.descripcion;
+        document.getElementById("p-estado").value = p.estado;
+      } else {
+        document.getElementById("titulo-modal-pedido").textContent = "Nueva orden de producción";
+        document.getElementById("p-id").value = "";
+      }
+      document.getElementById("modal-pedido").classList.add("open");
+    }
+
+    document.getElementById("form-pedido").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("p-id").value;
+      const body = {
+        cliente: document.getElementById("p-cliente").value,
+        descripcion: document.getElementById("p-desc").value,
+        estado: document.getElementById("p-estado").value
+      };
+      await fetch(id ? `/api/pedidos/${id}` : "/api/pedidos", {
+        method: id ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      cerrarModales();
+      toast(id ? `Orden #${id} actualizada` : "Nueva orden registrada");
+      refrescarTodo();
+    });
+
+    async function avanzarPedido(id, actual) {
+      const idx = ESTADOS_PEDIDO.findIndex(e => e.toLowerCase() === actual.toLowerCase());
+      const nuevo = ESTADOS_PEDIDO[(idx + 1) % ESTADOS_PEDIDO.length];
+      await fetch(`/api/pedidos/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ estado: nuevo })
+      });
+      toast(`Orden #${id} → ${nuevo}`);
+      refrescarTodo();
+    }
+
+    async function cancelarPedido(id) {
+      await fetch(`/api/pedidos/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ estado: "Cancelado" })
+      });
+      toast(`Orden #${id} marcada como cancelada`);
+      refrescarTodo();
+    }
+
+    async function eliminarPedido(id) {
+      if (!confirm(`¿Eliminar permanentemente la orden #${id}?`)) return;
+      await fetch(`/api/pedidos/${id}`, { method: "DELETE" });
+      toast(`Orden #${id} eliminada`);
+      refrescarTodo();
+    }
+
+    // --- ACCIONES CITAS ---
+    function abrirModalCita(id) {
+      const form = document.getElementById("form-cita");
+      form.reset();
+      if (id) {
+        const c = citasCache.find(x => x.id === id);
+        document.getElementById("titulo-modal-cita").textContent = `Editar cita #${id}`;
+        document.getElementById("c-id").value = id;
+        document.getElementById("c-cliente").value = c.cliente;
+        document.getElementById("c-dir").value = c.direccion;
+        document.getElementById("c-fecha").value = c.fecha;
+        document.getElementById("c-estado").value = c.estado || "Programada";
+      } else {
+        document.getElementById("titulo-modal-cita").textContent = "Agendar visita técnica";
+        document.getElementById("c-id").value = "";
+      }
+      document.getElementById("modal-cita").classList.add("open");
+    }
+
+    document.getElementById("form-cita").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("c-id").value;
+      const body = {
+        cliente: document.getElementById("c-cliente").value,
+        direccion: document.getElementById("c-dir").value,
+        fecha: document.getElementById("c-fecha").value,
+        estado: document.getElementById("c-estado").value
+      };
+      await fetch(id ? `/api/citas/${id}` : "/api/citas", {
+        method: id ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      cerrarModales();
+      toast(id ? `Cita #${id} actualizada` : "Visita técnica agendada");
+      refrescarTodo();
+    });
+
+    async function cancelarCita(id) {
+      await fetch(`/api/citas/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ estado: "Cancelada" })
+      });
+      toast(`Cita #${id} cancelada`);
+      refrescarTodo();
+    }
+
+    async function eliminarCita(id) {
+      if (!confirm(`¿Eliminar permanentemente la cita #${id}?`)) return;
+      await fetch(`/api/citas/${id}`, { method: "DELETE" });
+      toast(`Cita #${id} eliminada`);
+      refrescarTodo();
+    }
+
+    // Arrancar si ya hay sesión activa
+    const saved = sessionStorage.getItem("integra_user");
+    if (saved) mostrarApp(JSON.parse(saved));
   </script>
 </body>
 </html>
